@@ -3050,8 +3050,6 @@ def create_app():
                 vip_generate_oil,
                 [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
                 [vip_output,vip_output_text]
-
-
             ).then(
                 lambda: gr.update(visible=True), 
                 None, 
@@ -3078,38 +3076,47 @@ def create_app():
                 row_vip_out
             )
                 
-
-
+            vip_inputs = [vip_settings_radio,vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten,vip_cv2_point_color]
+            for vip_input in vip_inputs:
+                vip_input.change(
+                    vip_settings_change,
+                    [vip_settings_radio,vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten,vip_cv2_point_color],
+                    [vip_settings_text,row_vip_settings_oil,row_vip_settings_aquarell,row_vip_settings_bleistift,row_vip_settings_point,vip_output,vip_output_text]
+                )
 
                             
-            vip_cv2_oil_pinsel.change(
-                vip_generate_oil,
-                [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
-                [vip_output,vip_output_text]
-            )
+            # vip_cv2_oil_pinsel.change(
+            #     vip_generate_oil,
+            #     [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
+            #     [vip_output,vip_output_text]
+            # )
                                            
-            vip_cv2_oil_radius.change(
-                vip_generate_oil,
-                [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
-                [vip_output,vip_output_text]
-            )
+            # vip_cv2_oil_radius.change(
+            #     vip_generate_oil,
+            #     [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
+            #     [vip_output,vip_output_text]
+            # )
                     
 
 
-            vip_cv2_aquarell_pinsel.change(
-                vip_generate_aquarell,
-                [vip_image_input_path,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius],
-                [vip_output,vip_output_text]
-            )
+            # vip_cv2_aquarell_pinsel.change(
+            #     vip_generate_aquarell,
+            #     [vip_image_input_path,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius],
+            #     [vip_output,vip_output_text]
+            # )
     
-            vip_cv2_aquarell_radius.change(
-                vip_generate_aquarell,
-                [vip_image_input_path,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius],
-                [vip_output,vip_output_text]
-            )
+            # vip_cv2_aquarell_radius.change(
+            #     vip_generate_aquarell,
+            #     [vip_image_input_path,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius],
+            #     [vip_output,vip_output_text]
+            # )
 
-
-
+    
+            # vip_cv2_aquarell_radius.change(
+            #     vip_generate_aquarell,
+            #     [vip_image_input_path,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius],
+            #     [vip_output,vip_output_text]
+            # )
 
 
 
