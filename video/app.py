@@ -117,37 +117,42 @@ def prompt_to_filename(prompt, extension="png", add_timestamp=False):
 
 
 # vip bleistift
-def cv2_bleistift(input_img, pinsel):
-    print(f'[/cv2_bleistift] input_img: {input_img}')
-    print(f'[/cv2_bleistift] pinsel      : {pinsel}')
+def cv2_bleistift(input_img, buntstift, sigma_s=60, sigma_r=0.07, shade_factor=0.05):
+    print(f'[/cv2_pencilsketch] input_img: {input_img}')
+    print(f'[/cv2_pencilsketch] buntstift      : {buntstift}')
+    print(f'[/cv2_pencilsketch] sigma_s      : {sigma_s}')
+    print(f'[/cv2_pencilsketch] sigma_r      : {sigma_r}')
+    print(f'[/cv2_pencilsketch] shade_factor : {shade_factor}')
 
-    brush_size = 25
-    # img = cv2.imread("dragon.png")
-    img = cv2.imread(input_img)
-    # Sharpening kernel
-    kernel_sharpening = np.array([[-1,-1,-1], 
-                                [-1, 9,-1],
-                                [-1,-1,-1]])
-    sharpened = cv2.filter2D(img, -1, kernel_sharpening)
-
-    # Convert to grayscale and invert
-    gray = cv2.cvtColor(sharpened, cv2.COLOR_BGR2GRAY)
-    inv = 255 - gray
-
-    # Apply Gaussian blur using brush size
-    gaussgray = cv2.GaussianBlur(inv, ksize=(brush_size, brush_size), sigmaX=0, sigmaY=0)
-
-    # Pencil sketch effect
-    def dodgeV2(image, mask):
-        return cv2.divide(image, 255 - mask, scale=256)
-
-    pencil_img = dodgeV2(gray, gaussgray)
-    print('Pencil Sketch effect Applied.')
-
-    # Save output
-    cv2.imwrite("wasd.png", pencil_img)
-    print("Saved pencil sketch to file.")
-    return f'wasd.png'
+    # Read the image
+    bgr = cv2.imread(input_img)
+    
+    if bgr is None:
+        raise ValueError(f"Could not read image from {input_img}")
+    
+    try:
+        # Apply pencil sketch
+        dst_gray, dst_color = cv2.pencilSketch(bgr, sigma_s=float(sigma_s), sigma_r=float(sigma_r), shade_factor=float(shade_factor))
+        
+        # Save grayscale sketch
+        output_path_gray = f"pencil_sketch_gray_{uuid.uuid4().hex[:8]}.png"
+        success_gray = cv2.imwrite(output_path_gray, dst_gray)
+        
+        # Save color sketch
+        output_path_color = f"pencil_sketch_color_{uuid.uuid4().hex[:8]}.png"
+        success_color = cv2.imwrite(output_path_color, dst_color)
+        
+        if not success_gray or not success_color:
+            raise RuntimeError(f"Failed to save one or both sketch images")
+        
+        print(f"Grayscale sketch saved to: {output_path_gray}")
+        print(f"Color sketch saved to: {output_path_color}")
+        if buntstift == 'buntstift':
+            return f'{output_path_color}'
+        return f'{output_path_gray}'
+        
+    except Exception as e:
+        return f'dragon.png'
 
 
 #vip oil
@@ -553,7 +558,10 @@ async def generatevip(request: Request):
             
             result = cv2_bleistift(
                 req_data["req_path"],
-                req_data["req_pinsel"]
+                req_data["req_vip_cv2_bleistift_buntstift"],
+                req_data["req_vip_cv2_bleistift_pinsel"],
+                req_data["req_vip_cv2_bleistift_radius"],
+                req_data["req_vip_cv2_bleistift_schatten"]
             )
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generatevip] result {result}')
             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [generatevip] result {result}')

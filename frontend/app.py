@@ -974,7 +974,7 @@ def get_vip_image_path(image_file):
 
 
 
-def vip_settings_change(req_settings,req_input_path,req_vip_cv2_oil_pinsel,req_vip_cv2_oil_radius,req_vip_cv2_aquarell_pinsel,req_vip_cv2_aquarell_radius,req_vip_cv2_bleistift_pinsel,req_vip_cv2_point_color):
+def vip_settings_change(req_settings,req_input_path,req_vip_cv2_oil_pinsel,req_vip_cv2_oil_radius,req_vip_cv2_aquarell_pinsel,req_vip_cv2_aquarell_radius,req_vip_cv2_bleistift_buntstift,req_vip_cv2_bleistift_pinsel,req_vip_cv2_bleistift_radius,req_vip_cv2_bleistift_schatten,req_vip_cv2_point_color):
     if req_settings == "Öl":
         res_output,res_text = vip_generate_oil(req_input_path,req_vip_cv2_oil_pinsel,req_vip_cv2_oil_radius)
         return ['oil', gr.update(visible=True), gr.update(visible=False), gr.update(visible=False), gr.update(visible=False), f'{res_output}', f'{res_text}']
@@ -984,7 +984,7 @@ def vip_settings_change(req_settings,req_input_path,req_vip_cv2_oil_pinsel,req_v
         return ['aquarell', gr.update(visible=False), gr.update(visible=True), gr.update(visible=False), gr.update(visible=False), f'{res_output}', f'{res_text}']
     
     if req_settings == "Bleistift":
-        res_output,res_text = vip_generate_bleistift(req_input_path,req_vip_cv2_bleistift_pinsel)
+        res_output,res_text = vip_generate_bleistift(req_input_path,req_vip_cv2_bleistift_buntstift,req_vip_cv2_bleistift_pinsel,req_vip_cv2_bleistift_radius,req_vip_cv2_bleistift_schatten)
         return ['bleistift', gr.update(visible=False), gr.update(visible=False), gr.update(visible=True), gr.update(visible=False), f'{res_output}', f'{res_text}']
     
     if req_settings == "Pointillismus":
@@ -1160,7 +1160,7 @@ def vip_generate_aquarell(input_path,req_pinsel,req_radius):
         return f'Error: {e}'
 
 
-def vip_generate_bleistift(input_path,req_pinsel):  
+def vip_generate_bleistift(input_path,req_vip_cv2_bleistift_buntstift,req_vip_cv2_bleistift_pinsel,req_vip_cv2_bleistift_radius,req_vip_cv2_bleistift_schatten):  
     
     try:
 
@@ -1189,7 +1189,10 @@ def vip_generate_bleistift(input_path,req_pinsel):
                 response = requests.post(f'{VIP_URL}', json={
                     "method": "bleistift",
                     "req_path": input_path,
-                    "req_pinsel": req_pinsel
+                    "req_vip_cv2_bleistift_buntstift": req_vip_cv2_bleistift_buntstift,
+                    "req_vip_cv2_bleistift_pinsel": req_vip_cv2_bleistift_pinsel,
+                    "req_vip_cv2_bleistift_radius": req_vip_cv2_bleistift_radius,
+                    "req_vip_cv2_bleistift_schatten": req_vip_cv2_bleistift_schatten
                 })
 
                 print(f'[vip_generate_bleistift] >> got response #22222 == 200 ... building json ... {response}')
@@ -3007,58 +3010,57 @@ def create_app():
                 with gr.Row(visible=False) as row_vip_out:
                     vip_output = gr.Image(value=None, label="Image", show_label=False)
                     vip_output_text = gr.Textbox(value="",visible=False)
-                    
-                with gr.Row(visible=False) as row_video_generate:
-                    btn_vip_generate = gr.Button("ERSTELLEN", variant="primary")
-                    btn_vip_generate_oil = gr.Button("OIL ERSTELLEN", variant="primary")
-                    btn_vip_generate_aquarell = gr.Button("AQUARELL ERSTELLEN", variant="primary")
-                    btn_vip_generate_bleistift = gr.Button("BLEISTIFT ERSTELLEN", variant="primary")
-                    btn_vip_generate_point = gr.Button("POINT ERSTELLEN", variant="primary")
 
                 with gr.Row(visible=False) as row_vip_settings:
                     with gr.Accordion(("Einstellungen"), open=True, visible=True) as acc_vip_settings:
                         
                         with gr.Row(visible=True) as row_vip_selected:
-                            vip_settings_radio=gr.Radio(defaults_frontend['vip_models'], value="Ölgemälde", label="Stil", show_label=False)
+                            vip_settings_radio=gr.Radio(defaults_frontend['vip_models'], value="Öl", label="Stil", show_label=False)
                             vip_settings_text = gr.Textbox(value="",visible=False)
                         
                         with gr.Row(visible=False) as row_vip_settings_oil:
-                            with gr.Accordion("Oil", open=True):
-                                vip_cv2_oil_pinsel = gr.Slider(3, 15, value=10, step=1, label="Pinselgröße")
-                                vip_cv2_oil_radius = gr.Slider(5, 50, value=25, step=1, label="Pixel Radius")
+                            with gr.Accordion("Öl", open=True):
+                                vip_cv2_oil_pinsel = gr.Slider(3, 15, value=10, step=1, label="Pinsel")
+                                vip_cv2_oil_radius = gr.Slider(5, 50, value=25, step=1, label="Ähnliche Pixel")
                                 
                         with gr.Row(visible=False) as row_vip_settings_aquarell:
                             with gr.Accordion("Aquarell", open=True):
                                 vip_cv2_aquarell_pinsel = gr.Slider(1, 200, value=60, step=1, label="Pinsel")
-                                vip_cv2_aquarell_radius = gr.Slider(0.1, 1, value=0.6, step=0.1, label="Radius")
+                                vip_cv2_aquarell_radius = gr.Slider(0.1, 1, value=0.6, step=0.1, label="Ähnliche Pixel Radius")
                                                         
                         with gr.Row(visible=False) as row_vip_settings_bleistift:
-                            with gr.Accordion("Bleistift", open=True):
-                                vip_cv2_bleistift_pinsel = gr.Slider(5, 50, value=15, step=5, label="Pinsel")
+                            with gr.Accordion("Bleistift & Buntstift", open=True):
+                                vip_cv2_bleistift_buntstift=gr.Radio(["bleistift", "buntstift"], value="bleistift", label="Farbe")
+                                vip_cv2_bleistift_pinsel = gr.Slider(1, 200, value=60, step=1, label="Pinsel")
+                                vip_cv2_bleistift_radius = gr.Slider(0.01, 1, value=0.07, step=0.01, label="Farbradius")
+                                vip_cv2_bleistift_schatten = gr.Slider(0.01, 1, value=0.05, step=0.01, label="Schatten")
                                                         
                         with gr.Row(visible=False) as row_vip_settings_point:
-                            with gr.Accordion("Pointillismus", open=True):
+                            with gr.Accordion("Farbtupfer/Pointillismus", open=True):
                                 vip_cv2_point_color = gr.Slider(1, 100, value=20, step=1, label="Color")
 
                 
         
             
             vip_image_input.change(
-                lambda: gr.update(visible=True), 
-                None, 
-                row_vip_settings
-            ).then(
                 get_vip_image_path,
                 vip_image_input,
                 vip_image_input_path
+            ).then(
+                vip_generate_oil,
+                [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
+                [vip_output,vip_output_text]
+
+
             ).then(
                 lambda: gr.update(visible=True), 
                 None, 
                 row_vip_out
             ).then(
-                vip_generate_oil,
-                [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
-                [vip_output,vip_output_text]
+
+                lambda: gr.update(visible=True), 
+                None, 
+                row_vip_settings
             ).then(
                 lambda: ['oil', gr.update(visible=True), gr.update(visible=False), gr.update(visible=False), gr.update(visible=False)],
                 None,
@@ -3068,7 +3070,7 @@ def create_app():
 
             vip_settings_radio.change(
                 vip_settings_change,
-                [vip_settings_radio,vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius,vip_cv2_bleistift_pinsel,vip_cv2_point_color],
+                [vip_settings_radio,vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten,vip_cv2_point_color],
                 [vip_settings_text,row_vip_settings_oil,row_vip_settings_aquarell,row_vip_settings_bleistift,row_vip_settings_point,vip_output,vip_output_text]
             ).then(
                 lambda: gr.update(visible=True), 
@@ -3146,13 +3148,13 @@ def create_app():
                 row_vip_out
             ).then(
                 vip_generate_bleistift,
-                [vip_image_input_path,vip_cv2_bleistift_pinsel],
+                [vip_image_input_path,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten],
                 [vip_output,vip_output_text]
             )
                     
             vip_cv2_bleistift_pinsel.change(
                 vip_generate_bleistift,
-                [vip_image_input_path,vip_cv2_bleistift_pinsel],
+                [vip_image_input_path,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten],
                 [vip_output,vip_output_text]
             )
 
