@@ -3080,21 +3080,7 @@ def create_app():
                 
 
 
-        
-            
-            btn_vip_generate_oil.click(
-                get_vip_image_path,
-                vip_image_input,
-                vip_image_input_path
-            ).then(
-                lambda: gr.update(visible=True), 
-                None, 
-                row_vip_out
-            ).then(
-                vip_generate_oil,
-                [vip_image_input_path,vip_cv2_oil_pinsel,vip_cv2_oil_radius],
-                [vip_output,vip_output_text]
-            )
+
                             
             vip_cv2_oil_pinsel.change(
                 vip_generate_oil,
@@ -3108,19 +3094,7 @@ def create_app():
                 [vip_output,vip_output_text]
             )
                     
-            btn_vip_generate_aquarell.click(
-                get_vip_image_path,
-                vip_image_input,
-                vip_image_input_path
-            ).then(
-                lambda: gr.update(visible=True), 
-                None, 
-                row_vip_out
-            ).then(
-                vip_generate_aquarell,
-                [vip_image_input_path,vip_cv2_aquarell_pinsel,vip_cv2_aquarell_radius],
-                [vip_output,vip_output_text]
-            )
+
 
             vip_cv2_aquarell_pinsel.change(
                 vip_generate_aquarell,
@@ -3137,50 +3111,6 @@ def create_app():
 
 
 
-                            
-            btn_vip_generate_bleistift.click(
-                get_vip_image_path,
-                vip_image_input,
-                vip_image_input_path
-            ).then(
-                lambda: gr.update(visible=True), 
-                None, 
-                row_vip_out
-            ).then(
-                vip_generate_bleistift,
-                [vip_image_input_path,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten],
-                [vip_output,vip_output_text]
-            )
-                    
-            vip_cv2_bleistift_pinsel.change(
-                vip_generate_bleistift,
-                [vip_image_input_path,vip_cv2_bleistift_buntstift,vip_cv2_bleistift_pinsel,vip_cv2_bleistift_radius,vip_cv2_bleistift_schatten],
-                [vip_output,vip_output_text]
-            )
-
-
-
-
-            btn_vip_generate_point.click(
-                get_vip_image_path,
-                vip_image_input,
-                vip_image_input_path
-            ).then(
-                lambda: gr.update(visible=True), 
-                None, 
-                row_vip_out
-            ).then(
-                vip_generate_point,
-                [vip_image_input_path,vip_cv2_point_color],
-                [vip_output,vip_output_text]
-            )
-                                    
-            vip_cv2_point_color.change(
-                vip_generate_point,
-                [vip_image_input_path,vip_cv2_point_color],
-                [vip_output,vip_output_text]
-            )
-        
 
 
 
